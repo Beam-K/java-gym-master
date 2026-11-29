@@ -27,7 +27,18 @@ public class Timetable {
         return result;
     }
 
-    public /* непонятно, что возвращать */ getTrainingSessionsForDayAndTime(DayOfWeek dayOfWeek, TimeOfDay timeOfDay) {
-        //как реализовать, тоже непонятно, но сложность должна быть О(1)
+    public List<TrainingSession> getTrainingSessionsForDayAndTime(DayOfWeek dayOfWeek, TimeOfDay timeOfDay) {
+        Map<TimeOfDay, List<TrainingSession>> dayMap = timetable.get(dayOfWeek);
+        if (dayMap == null) {
+            return Collections.emptyList();
+        }
+        List<TrainingSession> sessions = dayMap.get(timeOfDay);
+
+        if (sessions == null) {
+            return Collections.emptyList();
+        }
+        return sessions;
     }
+
 }
+
