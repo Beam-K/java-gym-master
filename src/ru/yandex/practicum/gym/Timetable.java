@@ -40,5 +40,25 @@ public class Timetable {
         return sessions;
     }
 
+    public List<CounterOfTrainings> getCountByCoaches() {
+        Map<Coach, Integer> counts = new HashMap<>();
+
+        for (Map<TimeOfDay, List<TrainingSession>> dayMap : timetable.values()) {
+            for (List<TrainingSession> sessions : dayMap.values()) {
+                for (TrainingSession session : sessions) {
+                    Coach coach = session.getCoach();
+                    counts.merge(coach, 1, Integer::sum);
+                }
+            }
+        }
+        List<CounterOfTrainings> result = new ArrayList<>();
+        for (Map.Entry<Coach, Integer> entry : counts.entrySet()) {
+            result.add(new CounterOfTrainings(entry.getKey(), entry.getValue()));
+        }
+        result.sort(Comparator.comparingInt(CounterOfTrainings::getCount).reversed());
+
+        return result;
+    }
+
 }
 
