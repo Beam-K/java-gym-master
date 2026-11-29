@@ -14,8 +14,17 @@ public class Timetable {
         sessions.add(trainingSession);
     }
 
-    public /* непонятно, что возвращать */ getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
-        //как реализовать, тоже непонятно, но сложность должна быть О(1)
+    public List<TrainingSession> getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
+
+        Map<TimeOfDay, List<TrainingSession>> dayMap = timetable.get(dayOfWeek);
+        if (dayMap == null) {
+            return Collections.emptyList();
+        }
+        List<TrainingSession> result = new ArrayList<>();
+        for (List<TrainingSession> innerList : dayMap.values()) {
+            result.addAll(innerList);
+        }
+        return result;
     }
 
     public /* непонятно, что возвращать */ getTrainingSessionsForDayAndTime(DayOfWeek dayOfWeek, TimeOfDay timeOfDay) {
