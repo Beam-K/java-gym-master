@@ -4,7 +4,7 @@ import java.util.*;
 
 public class Timetable {
 
-    private Map<DayOfWeek, Map<TimeOfDay, List<TrainingSession>>> timetable;
+    private Map<DayOfWeek, Map<TimeOfDay, List<TrainingSession>>> timetable = new HashMap<>();
 
     public void addNewTrainingSession(TrainingSession trainingSession) {
         DayOfWeek day = trainingSession.getDayOfWeek();
@@ -15,7 +15,6 @@ public class Timetable {
     }
 
     public List<TrainingSession> getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
-
         Map<TimeOfDay, List<TrainingSession>> dayMap = timetable.get(dayOfWeek);
         if (dayMap == null) {
             return Collections.emptyList();
@@ -33,7 +32,6 @@ public class Timetable {
             return Collections.emptyList();
         }
         List<TrainingSession> sessions = dayMap.get(timeOfDay);
-
         if (sessions == null) {
             return Collections.emptyList();
         }
@@ -47,18 +45,30 @@ public class Timetable {
             for (List<TrainingSession> sessions : dayMap.values()) {
                 for (TrainingSession session : sessions) {
                     Coach coach = session.getCoach();
-                    counts.merge(coach, 1, Integer::sum);
+
+                    if (counts.containsKey(coach)) {
+                        counts.put(coach, counts.get(coach) + 1);
+                    } else {
+                        counts.put(coach, 1);
+                    }
                 }
             }
         }
+
         List<CounterOfTrainings> result = new ArrayList<>();
         for (Map.Entry<Coach, Integer> entry : counts.entrySet()) {
             result.add(new CounterOfTrainings(entry.getKey(), entry.getValue()));
         }
-        result.sort(Comparator.comparingInt(CounterOfTrainings::getCount).reversed());
+
+        result.sort(
+                new Comparator<CounterOfTrainings>() {
+                    @Override
+                    public int compare(CounterOfTrainings o1, CounterOfTrainings o2) {
+                        return Integer.compare(o1.getCount(), o2.getCount());
+                    }
+                }.reversed()
+        );
 
         return result;
     }
-
 }
-
