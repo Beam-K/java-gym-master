@@ -15,7 +15,7 @@ public class Timetable {
         List<TrainingSession> listAtTime = data.timeMap.computeIfAbsent(time, TOD -> new ArrayList<>());
         listAtTime.add(session);
 
-        
+
         int index = Collections.binarySearch(data.sortedSessions, session,
                 new Comparator<>() {
                     @Override
