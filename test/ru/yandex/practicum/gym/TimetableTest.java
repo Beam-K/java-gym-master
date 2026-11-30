@@ -132,4 +132,55 @@ public class TimetableTest {
         Assertions.assertEquals(coach, result.get(0).getCoach());
         Assertions.assertEquals(2, result.get(0).getCount(), "Тренер должен иметь счетчик 2, несмотря на одинаковое время");
     }
+
+    @Test
+    void testGetSessionsForDayAndTimeMultipleAtSameSlot() {
+        Timetable timetable = new Timetable();
+        Coach coach = new Coach("Иванов", "Иван", "Иванович");
+        Group group1 = new Group("Акробатика дети", Age.CHILD, 60);
+        Group group2 = new Group("Акробатика взрослые", Age.ADULT, 90);
+        TimeOfDay time = new TimeOfDay(18, 0);
+
+        timetable.addNewTrainingSession(new TrainingSession(group1, coach, DayOfWeek.MONDAY, time));
+        timetable.addNewTrainingSession(new TrainingSession(group2, coach, DayOfWeek.MONDAY, time));
+
+        List<TrainingSession> sessions = timetable.getTrainingSessionsForDayAndTime(DayOfWeek.MONDAY, time);
+
+        Assertions.assertEquals(2, sessions.size(), "Должны вернуться обе тренировки из одного временного слота");
+    }
+
+    @Test
+    void testGetSessionsForDayAndTimeIsolationBetweenDays() {
+        Timetable timetable = new Timetable();
+        Coach coach = new Coach("Петров", "Петр", "Петрович");
+        Group group = new Group("Группа", Age.ADULT, 60);
+        TimeOfDay time = new TimeOfDay(10, 0);
+
+        timetable.addNewTrainingSession(new TrainingSession(group, coach, DayOfWeek.MONDAY, time));
+        timetable.addNewTrainingSession(new TrainingSession(group, coach, DayOfWeek.TUESDAY, time));
+
+        List<TrainingSession> mondaySessions = timetable.getTrainingSessionsForDayAndTime(DayOfWeek.MONDAY, time);
+        Assertions.assertEquals(1, mondaySessions.size(), "За понедельник должна быть только одна тренировка");
+
+        List<TrainingSession> tuesdaySessions = timetable.getTrainingSessionsForDayAndTime(DayOfWeek.TUESDAY, time);
+        Assertions.assertEquals(1, tuesdaySessions.size(), "За вторник должна быть только одна тренировка");
+    }
+
+    @Test
+    void testGetSessionsForDaySortingOnRandomInsertion() {
+        Timetable timetable = new Timetable();
+        Coach coach = new Coach("Сидоров", "Сидор", "Сидорович");
+        Group group = new Group("Группа", Age.CHILD, 60);
+
+        timetable.addNewTrainingSession(new TrainingSession(group, coach, DayOfWeek.WEDNESDAY, new TimeOfDay(20, 0)));
+        timetable.addNewTrainingSession(new TrainingSession(group, coach, DayOfWeek.WEDNESDAY, new TimeOfDay(9, 0)));
+        timetable.addNewTrainingSession(new TrainingSession(group, coach, DayOfWeek.WEDNESDAY, new TimeOfDay(15, 0)));
+
+        List<TrainingSession> sessions = timetable.getTrainingSessionsForDay(DayOfWeek.WEDNESDAY);
+
+        Assertions.assertEquals(3, sessions.size());
+        Assertions.assertEquals(new TimeOfDay(9, 0), sessions.get(0).getTimeOfDay(), "Первой должна быть тренировка в 09:00");
+        Assertions.assertEquals(new TimeOfDay(15, 0), sessions.get(1).getTimeOfDay(), "Второй должна быть тренировка в 15:00");
+        Assertions.assertEquals(new TimeOfDay(20, 0), sessions.get(2).getTimeOfDay(), "Третьей должна быть тренировка в 20:00");
+    }
 }
