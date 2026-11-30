@@ -50,7 +50,7 @@ public class Timetable {
         if (sessions == null) {
             return Collections.emptyList();
         }
-        return sessions;
+        return Collections.unmodifiableList(sessions);
     }
 
     public List<CounterOfTrainings> getCountByCoaches() {
